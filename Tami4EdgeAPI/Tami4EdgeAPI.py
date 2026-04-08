@@ -156,12 +156,12 @@ class Tami4EdgeAPI:
                 include_in_customer_statistics=d["includeInCustomerStatistics"],
                 default_drink=d["defaultDrink"],
             )
-            for d in response["drinks"]
+            for d in response.get("drinks", [])
         ]
 
-        dynamic_data = response["dynamicData"]
-        _filter = dynamic_data["filterInfo"]
-        uv = dynamic_data["uvInfo"]
+        dynamic_data = response.get("dynamicData", {})
+        _filter = dynamic_data.get("filterInfo", {})
+        uv = dynamic_data.get("uvInfo", {})
 
         return Device(
             device_metadata=self.device_metadata,
@@ -169,14 +169,14 @@ class Tami4EdgeAPI:
             water_quality=WaterQuality(
                 uv=UV(
                     # last_replacement=uv["lastReplacement"],
-                    upcoming_replacement=uv["upcomingReplacement"],
-                    installed=uv["installed"],
+                    upcoming_replacement=uv.get("upcomingReplacement"),
+                    installed=uv.get("installed", False),
                 ),
                 filter=Filter(
                     # last_replacement=_filter["lastReplacement"],
-                    upcoming_replacement=_filter["upcomingReplacement"],
-                    milli_litters_passed=_filter["milliLittersPassed"],
-                    installed=_filter["installed"],
+                    upcoming_replacement=_filter.get("upcomingReplacement"),
+                    milli_litters_passed=_filter.get("milliLittersPassed") or 0,
+                    installed=_filter.get("installed", False),
                 ),
             ),
         )
