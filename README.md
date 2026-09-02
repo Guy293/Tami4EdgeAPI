@@ -85,6 +85,7 @@ Note that a write takes a few seconds to become visible: calling
 `get_configuration()` immediately after `set_configuration()` will still return
 the old value.
 
-> [!WARNING]
-> Setting `connectivityEnabled` to `False` may disconnect the device from the
-> cloud, which is the only channel able to turn it back on.
+`connectivityEnabled` is returned by `get_configuration()` but cannot be set:
+`set_configuration()` raises `UnsafeConfigurationException` if you pass it,
+since disabling it may take the device off the cloud, which is the only channel
+able to turn it back on.

@@ -16,3 +16,7 @@ class APIRequestFailedException(Tami4EdgeAPIException):
 
 class OTPFailedException(Tami4EdgeAPIException):
     pass
+
+
+class UnsafeConfigurationException(Tami4EdgeAPIException):
+    pass

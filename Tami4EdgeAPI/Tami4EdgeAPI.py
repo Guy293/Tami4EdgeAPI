@@ -224,7 +224,16 @@ class Tami4EdgeAPI:
         Partial payloads are merged server-side; unspecified properties are
         preserved. Changes take a few seconds to become visible via
         get_configuration.
+
+        connectivityEnabled cannot be set: disabling it may take the device
+        off the cloud, which is the only channel able to turn it back on.
         """
+
+        if "connectivityEnabled" in properties:
+            raise exceptions.UnsafeConfigurationException(
+                "Refusing to set connectivityEnabled, "
+                "it may disconnect the device permanently"
+            )
 
         request_wrapper(
             "POST",
