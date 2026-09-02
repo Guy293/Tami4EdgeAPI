@@ -206,6 +206,39 @@ class Tami4EdgeAPI:
         if response.status_code == 502:
             logging.info("Water is already boiling")
 
+    def get_configuration(self) -> dict[str, bool | float | str]:
+        """Get the device configuration properties."""
+
+        return request_wrapper(
+            "GET",
+            f"{self.ENDPOINT}/api/v3/device/{self.device_metadata.id}/configuration",
+            session=self._session,
+            exception=exceptions.APIRequestFailedException(
+                "Configuration Request Failed"
+            ),
+        ).json()["configurationProperties"]
+
+    def set_configuration(self, **properties: bool | float | str) -> None:
+        """Set one or more device configuration properties.
+
+        Partial payloads are merged server-side; unspecified properties are
+        preserved. Changes take a few seconds to become visible via
+        get_configuration.
+        """
+
+        request_wrapper(
+            "POST",
+            f"{self.ENDPOINT}/api/v3/device/{self.device_metadata.id}/configuration",
+            session=self._session,
+            json={
+                "id": self.device_metadata.id,
+                "configurationProperties": properties,
+            },
+            exception=exceptions.APIRequestFailedException(
+                "Configuration Update Failed"
+            ),
+        )
+
     @staticmethod
     def _get_recaptcha_token() -> str:
         return reCaptchaV3(Tami4EdgeAPI.ANCHOR_URL)
