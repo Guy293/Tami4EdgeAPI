@@ -62,3 +62,29 @@ water_quality.uv.upcoming_replacement
 water_quality.uv.installed
 water_quality.filter.milli_litters_passed
 ```
+
+### Get / Set Device Configuration
+```py
+configuration = edge.get_configuration()
+configuration["lightning"]  # note the spelling, this is the LED lighting
+```
+
+Set one or more properties. Unspecified properties are preserved, so there is
+no need to send the full configuration back:
+```py
+edge.set_configuration(lightning=False)
+edge.set_configuration(childLock=True, nightMode=False)
+```
+
+The properties returned vary between firmware versions. On firmware 4.1.29 they
+are `lightning`, `childLock`, `nightMode`, `energySaveMode`, `smartHeatingMode`,
+`buttonsSound`, `pushAndDrink`, `connectivityEnabled`, `boilingTemp`,
+`languageSetting` and `wifiName`.
+
+Note that a write takes a few seconds to become visible: calling
+`get_configuration()` immediately after `set_configuration()` will still return
+the old value.
+
+> [!WARNING]
+> Setting `connectivityEnabled` to `False` may disconnect the device from the
+> cloud, which is the only channel able to turn it back on.
