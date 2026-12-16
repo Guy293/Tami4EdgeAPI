@@ -1,6 +1,7 @@
 import datetime
 import json
 import logging
+import uuid
 from json import JSONDecodeError
 from typing import Callable, Optional
 
@@ -28,6 +29,15 @@ class _Auth(AuthBase):
         return r
 
 
+# Headers the official tami4edge Android app sends with every request.
+# The API now requires them: without them it returns an empty device list.
+APP_HEADERS = {
+    "App-Platform": "android",
+    "App-Version": "1.8.0 (487)",
+    "App-DeviceId": str(uuid.uuid5(uuid.NAMESPACE_URL, "Tami4EdgeAPI")),
+}
+
+
 def request_wrapper(
     method: str,
     url: str,
@@ -36,6 +46,7 @@ def request_wrapper(
     exception: Exception,
     **kwargs,
 ) -> requests.models.Response:
+    kwargs["headers"] = {**APP_HEADERS, **(kwargs.get("headers") or {})}
     try:
         if session:
             return session.request(method, url, *args, timeout=10, **kwargs)
